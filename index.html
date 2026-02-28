@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Txova Show | Oficial</title>
+    <style>
+        :root { --primary: #F97316; --bg: #080C14; --card-bg: #1A1F2C; --premium: #FACC15; --live: #FF4444; }
+        body { background: var(--bg); color: #fff; font-family: sans-serif; margin: 0; overflow-x: hidden; }
+        
+        header { display: flex; align-items: center; padding: 12px 4%; background: #080C14; border-bottom: 1px solid #2D3748; position: sticky; top: 0; z-index: 1000; }
+        .logo img { height: 45px; border-radius: 50%; border: 2px solid var(--primary); margin-right: 15px; }
+        .header-title { font-weight: 800; font-size: 20px; letter-spacing: 1px; }
+
+        .ad-row { width: 100%; border-bottom: 3px solid #FFD700; }
+        .ad-row img { width: 100%; display: block; }
+        .ad-meio { width: 92%; margin: 25px auto; border-radius: 12px; overflow: hidden; border: 1px solid #333; }
+        .ad-meio img { width: 100%; display: block; }
+
+        .container { padding: 15px 4%; }
+        .cat { font-size: 20px; font-weight: 800; margin: 25px 0 15px; display: flex; align-items: center; gap: 10px; text-transform: uppercase; }
+        .cat-dot { width: 12px; height: 12px; background: var(--live); border-radius: 50%; display: inline-block; animation: blink 1s infinite; }
+        
+        .scroll { display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; padding-bottom: 15px; }
+        .scroll::-webkit-scrollbar { display: none; }
+        
+        .item { min-width: 195px; background: var(--card-bg); border-radius: 15px; overflow: hidden; border: 1px solid #2D3748; flex-shrink: 0; cursor: pointer; transition: 0.3s; }
+        .item:active { transform: scale(0.95); }
+        .thumb { width: 100%; height: 115px; background-size: cover; background-position: center; position: relative; background-color: #333; }
+        .tag-price { position: absolute; top: 10px; right: 10px; background: var(--premium); color: #000; padding: 3px 8px; font-size: 11px; font-weight: 900; border-radius: 5px; }
+        .info { padding: 12px; }
+        .info h4 { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .info p { margin: 5px 0 0; font-size: 11px; color: #94A3B8; }
+
+        /* PLAYER E MPESA */
+        #video-screen { display: none; position: fixed; inset: 0; background: #000; z-index: 2000; flex-direction: column; align-items: center; justify-content: center; }
+        .video-box { width: 100%; aspect-ratio: 16/9; background: #000; }
+        .video-box iframe, .video-box video { width: 100%; height: 100%; border: none; }
+        
+        #mpesa-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 3000; align-items: center; justify-content: center; }
+        .modal-box { background: #fff; color: #000; padding: 25px; border-radius: 15px; width: 85%; max-width: 320px; text-align: center; }
+        .mpesa-btn { background: #e11919; color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-weight: bold; margin-top: 15px; cursor: pointer; }
+
+        /* PORTAL DO ARTISTA */
+        #artista-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 4000; align-items: center; justify-content: center; }
+        .art-box { background: var(--card-bg); color: #fff; padding: 25px; border-radius: 15px; width: 85%; max-width: 350px; border: 1px solid var(--primary); }
+        .art-input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #2D3748; background: #080C14; color: #fff; box-sizing: border-box; }
+
+        .footer { background: var(--card-bg); padding: 40px 20px; text-align: center; border-top: 3px solid var(--primary); }
+        .btn-wa { background: #25D366; color: white; padding: 12px 25px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block; margin-bottom: 15px; }
+        @keyframes blink { 50% { opacity: 0.3; } }
+    </style>
+</head>
+<body>
+
+<div id="video-screen">
+    <div class="video-box" id="player-container"></div>
+    <h3 id="v-title" style="margin: 20px 10px; text-align: center;"></h3>
+    <button style="background:var(--primary); border:none; color:#fff; padding:12px 30px; border-radius:8px; font-weight:bold;" onclick="fecharVideo()">VOLTAR AO SITE</button>
+</div>
+
+<div id="mpesa-modal">
+    <div class="modal-box">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/b/bb/M-Pesa_logo.png" width="100">
+        <p style="margin: 10px 0;">Valor a pagar:</p>
+        <h2 id="m-price" style="margin-top: 0; color: #e11919;">0.00 MT</h2>
+        <input type="number" id="phone" placeholder="Digite seu número M-Pesa" style="width:100%; padding:12px; border:1px solid #ccc; border-radius:8px; box-sizing: border-box;">
+        <button class="mpesa-btn" onclick="confirmar()">CONFIRMAR PAGAMENTO</button>
+        <p onclick="fecharMpesa()" style="margin-top:15px; color:gray; cursor:pointer; font-size:13px;">Cancelar</p>
+    </div>
+</div>
+
+<div id="artista-modal">
+    <div class="art-box">
+        <h3 style="color:var(--primary); margin-top:0;">Portal do Artista</h3>
+        <p style="font-size:12px; color:#94A3B8;">Envie seu vídeo para ser publicado no Txova Show.</p>
+        <input type="text" id="art-nome" class="art-input" placeholder="Seu nome artístico">
+        <input type="text" id="art-video" class="art-input" placeholder="Título do vídeo">
+        <input type="text" id="art-link" class="art-input" placeholder="Link do vídeo (YouTube)">
+        <button class="mpesa-btn" style="background:#25D366;" onclick="enviarArtista()">ENVIAR VIA WHATSAPP</button>
+        <p onclick="fecharArtista()" style="margin-top:15px; color:gray; cursor:pointer; font-size:13px; text-align:center;">Voltar</p>
+    </div>
+</div>
+
+<div id="main">
+    <header>
+        <div class="logo"><img src="logo.png"></div>
+        <div class="header-title">TXOVA SHOW</div>
+    </header>
+
+    <div class="ad-row"><img src="banner_topo.jpg"></div>
+
+    <div class="container">
+        <div class="cat"><span class="cat-dot"></span> EM DIRECTO</div>
+        <div class="scroll">
+            <div class="item" onclick="play('Marrabenta Live', '50 MT', 'yt', 'dQw4w9WgXcQ')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">50 MT</div></div><div class="info"><h4>Marrabenta Live</h4><p>Grande Concerto</p></div></div>
+            <div class="item" onclick="play('Debate Txova', '20 MT', 'yt', 'abc')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">20 MT</div></div><div class="info"><h4>Debate Txova</h4><p>Talk Show</p></div></div>
+            <div class="item" onclick="play('DJ Set Maputo', '10 MT', 'yt', 'def')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">10 MT</div></div><div class="info"><h4>DJ Set Maputo</h4><p>Live Mix</p></div></div>
+        </div>
+
+        <div class="ad-meio"><img src="banner_topo.jpg"></div>
+
+        <div class="cat">📢 ESPAÇO DO ARTISTA</div>
+        <div style="background: var(--card-bg); padding: 20px; border-radius: 15px; border: 1px dashed var(--primary); text-align: center; margin-bottom: 30px;">
+            <h4 style="margin: 0 0 10px 0;">É Músico ou Criador?</h4>
+            <p style="font-size: 12px; color: #94A3B8; margin-bottom: 15px;">Partilhe o seu vídeo e ganhe visualizações gratuitamente.</p>
+            <button onclick="abrirArtista()" style="background: var(--primary); color: white; padding: 10px 25px; border:none; border-radius: 8px; font-weight: bold; cursor:pointer;">
+               ENVIAR MEU VÍDEO
+            </button>
+        </div>
+
+        <div class="cat">🤣 HUMOR</div>
+        <div class="scroll">
+            <div class="item" onclick="play('Stand Up Maputo', 'GRÁTIS', 'yt', 'ghi')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">GRÁTIS</div></div><div class="info"><h4>Stand Up Maputo</h4><p>Comédia</p></div></div>
+            <div class="item" onclick="play('Piadas Curtas', 'GRÁTIS', 'yt', 'jkl')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">GRÁTIS</div></div><div class="info"><h4>Piadas Curtas</h4><p>Humor</p></div></div>
+        </div>
+
+        <div class="cat">🎭 TEATRO</div>
+        <div class="scroll">
+            <div class="item" onclick="play('Peça O Grito', '40 MT', 'yt', 'pqr')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">40 MT</div></div><div class="info"><h4>Peça O Grito</h4><p>Drama</p></div></div>
+            <div class="item" onclick="play('Comédia Palco', '30 MT', 'yt', 'stu')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">30 MT</div></div><div class="info"><h4>Comédia Palco</h4><p>Teatro</p></div></div>
+        </div>
+
+        <div class="cat">🎬 FILMES</div>
+        <div class="scroll">
+            <div class="item" onclick="play('O Resgate', '100 MT', 'local', 'filme1.mp4')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">100 MT</div></div><div class="info"><h4>O Resgate</h4><p>Acção Moçambicana</p></div></div>
+            <div class="item" onclick="play('Maputo City', 'GRÁTIS', 'yt', 'vwx')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">GRÁTIS</div></div><div class="info"><h4>Maputo City</h4><p>Documentário</p></div></div>
+        </div>
+
+        <div class="cat">🎵 MÚSICA</div>
+        <div class="scroll">
+            <div class="item" onclick="play('Hit do Verão', 'GRÁTIS', 'yt', '234')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">GRÁTIS</div></div><div class="info"><h4>Hit do Verão</h4><p>Videoclipe</p></div></div>
+            <div class="item" onclick="play('Marrabenta Mix', 'GRÁTIS', 'yt', '567')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">GRÁTIS</div></div><div class="info"><h4>Marrabenta Mix</h4><p>Oficial</p></div></div>
+        </div>
+
+        <div class="cat">📺 SERIADOS</div>
+        <div class="scroll">
+            <div class="item" onclick="play('Vidas Ep 1', '25 MT', 'local', 'serie1.mp4')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">25 MT</div></div><div class="info"><h4>Vidas Ep 1</h4><p>Temporada 1</p></div></div>
+            <div class="item" onclick="play('Vidas Ep 2', '25 MT', 'local', 'serie2.mp4')"><div class="thumb" style="background-image:url('show_1.jpg')"><div class="tag-price">25 MT</div></div><div class="info"><h4>Vidas Ep 2</h4><p>Temporada 1</p></div></div>
+        </div>
+
+        <div class="cat">🎭 NOVELAS</div>
+        <div class="scroll">
+            <div class="item" onclick="play('Caminhos Sul 1', 'GRÁTIS', 'yt', '890')"><div class="thumb" style="background-image:url('show_1.jpg')"></div><div class="info"><h4>Caminhos Sul 1</h4><p>Episódio 01</p></div></div>
+            <div class="item" onclick="play('Caminhos Sul 2', 'GRÁTIS', 'yt', '112')"><div class="thumb" style="background-image:url('show_1.jpg')"></div><div class="info"><h4>Caminhos Sul 2</h4><p>Episódio 02</p></div></div>
+        </div>
+    </div>
+
+    <section class="footer">
+        <h3>FALE CONOSCO</h3>
+        <a href="https://wa.me/258840566224" class="btn-wa">WhatsApp Oficial</a>
+        <p style="font-size:12px; margin-top:15px; color:#94A3B8;">© 2026 Txova Show. Todos os direitos reservados.</p>
+    </section>
+</div>
+
+<script>
+    let current = {};
+    function play(title, price, type, link) {
+        current = {title, type, link};
+        if(price === 'GRÁTIS') { run(); } 
+        else { document.getElementById('m-price').innerText = price; document.getElementById('mpesa-modal').style.display='flex'; }
+    }
+    function fecharMpesa() { document.getElementById('mpesa-modal').style.display='none'; }
+    function confirmar() { 
+        if(document.getElementById('phone').value.length < 9) return alert("Número inválido!");
+        alert("Solicitação enviada! Confirme no telemóvel para assistir."); 
+        fecharMpesa(); run(); 
+    }
+    function run() {
+        const pc = document.getElementById('player-container');
+        document.getElementById('v-title').innerText = current.title;
+        pc.innerHTML = current.type === 'yt' ? `<iframe src="https://www.youtube.com/embed/${current.link}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>` : `<video controls autoplay style="width:100%"><source src="${current.link}" type="video/mp4"></video>`;
+        document.getElementById('video-screen').style.display='flex';
+        document.getElementById('main').style.display='none';
+    }
+    function fecharVideo() { 
+        document.getElementById('player-container').innerHTML=""; 
+        document.getElementById('video-screen').style.display='none'; 
+        document.getElementById('main').style.display='block'; 
+    }
+
+    /* FUNÇÕES DO ARTISTA */
+    function abrirArtista() { document.getElementById('artista-modal').style.display='flex'; }
+    function fecharArtista() { document.getElementById('artista-modal').style.display='none'; }
+    function enviarArtista() {
+        const n = document.getElementById('art-nome').value;
+        const v = document.getElementById('art-video').value;
+        const l = document.getElementById('art-link').value;
+        if(!n || !v || !l) return alert("Preencha todos os campos!");
+        const msg = `Olá Txova Show! Sou o artista ${n}. Quero partilhar o vídeo: ${v}. Link: ${l}`;
+        window.open(`https://wa.me/258840566224?text=${encodeURIComponent(msg)}`, '_blank');
+        fecharArtista();
+    }
+</script>
+</body>
+</html>
